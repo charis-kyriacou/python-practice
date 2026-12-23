@@ -1,0 +1,90 @@
+import json
+from datetime import datetime
+
+def main():
+    tasks = load_file()
+
+    command = input("Enter command").split()
+    match command:
+        case ["add", task, desc]:
+            add_task(f"{task}", f"{desc}", tasks)
+        case ["delete", task]:
+            delete_task(task, tasks)
+        case ["update", old_task, new_task]:
+            update_task(old_task, new_task, tasks)
+
+def name_exists(name, tasks):
+    name = name.lower().strip()
+    for item in tasks.values():
+        existing_task = item["task"].lower().strip()
+        if existing_task == name:
+            return True
+    return False
+
+def add_task(task, desc, tasks):
+
+    if name_exists(task, tasks):
+        return 0
+
+    time = datetime.now().isoformat()
+    task_id = next_id(tasks)
+    tasks[task_id] = {
+        "task": task,
+        "description": desc,
+        "createdAt" :  time,
+        "status" : "New",
+        "updatedAt" : time
+    }
+    save_file(tasks)
+    return 0
+
+def update_task(old_task, new_task, tasks):
+
+    if name_exists(new_task, tasks):
+        print("New task already exists")
+        return 0
+
+    for task_id, task in tasks.items():
+        if old_task == task["task"]:
+            time = datetime.now().isoformat()
+            task["task"] = new_task
+            task["updatedAt"] = time
+            print("task updated")
+            save_file(tasks)
+            return 0
+    print("Task not found")
+    return 0
+
+def delete_task(name, tasks):
+    for task_id, task in tasks.items():
+        if name == task["task"]:
+            tasks.pop(task_id)
+            save_file(tasks)
+            print("Task deleted")
+            return 0
+
+    print("Not found")
+    return 0
+
+def next_id(tasks):
+    if not tasks:
+        return "1"
+    biggest = int(max(tasks, key=int))
+    return str(biggest + 1)
+
+def load_file():
+    try:
+        with open("tasks.json") as file:
+            tasks = json.load(file)
+    except FileNotFoundError:
+        with open("tasks.json", "w") as file:
+            json.dump({}, file)
+        with open("tasks.json") as file:
+            tasks = json.load(file)
+    return tasks
+
+def save_file(file):
+    with open("tasks.json", "w") as w:
+        json.dump(file, w)
+
+main()
