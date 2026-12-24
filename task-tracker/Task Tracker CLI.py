@@ -1,10 +1,11 @@
 import json
 from datetime import datetime
+import shlex
 
 def main():
     tasks = load_file()
 
-    command = input("Enter command").split()
+    command = shlex.split(input("Enter command"))
     match command:
         case ["add", task, desc]:
             add_task(f"{task}", f"{desc}", tasks)
@@ -16,12 +17,32 @@ def main():
             update_status(task, new_status, tasks)
         case ["list"]:
             list_tasks(tasks)
+        case ["list", status]:
+            list_tasks_by_status(status, tasks)
+        case _:
+            print("Command doesn't exist")
+
+def list_tasks_by_status(status, tasks):
+    found = 0
+    for task in tasks.values():
+        if task['status'] == status:
+            print(f"{task['task']}, {task['description']}")
+            found = found + 1
+
+    if found == 0:
+        print(f"No tasks marked as {status}")
+    return 0
 
 def list_tasks(tasks):
     for task in tasks.values():
         print(f"{task['task']}, {task['description']}, {task['status']}")
 
 def update_status(task, new_status, tasks):
+    statuses = ("done", "in-progress", "todo")
+    if new_status not in statuses:
+        print("Status can only be done, in-progress or todo")
+        return 0
+
     for task_id, items in tasks.items():
         if task.lower().strip() == items["task"].lower().strip():
             time = datetime.now().isoformat()
@@ -30,6 +51,7 @@ def update_status(task, new_status, tasks):
             print("Status updated")
             save_file(tasks)
             return 0
+
     print("Task not found")
     return 0
 
@@ -44,6 +66,7 @@ def name_exists(name, tasks):
 def add_task(task, desc, tasks):
 
     if name_exists(task, tasks):
+        print("Task already exists")
         return 0
 
     time = datetime.now().isoformat()
