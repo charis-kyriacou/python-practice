@@ -18,8 +18,8 @@ def main():
             list_tasks(tasks)
 
 def list_tasks(tasks):
-    for key, value in tasks.items():
-        print(f"{key}: {value}")
+    for task in tasks.values():
+        print(f"{task['task']}, {task['description']}, {task['status']}")
 
 def update_status(task, new_status, tasks):
     for task_id, items in tasks.items():
